@@ -1,0 +1,156 @@
+/* ============================================================================
+   EMS Executive Design System — Custom Styles & Micro-Interactions
+   ============================================================================ */
+
+:root {
+  --teal-primary: #005C55;
+  --teal-hover: #0F766E;
+  --mint-tint: #D9E5E2;
+  --alabaster: #FAF9F5;
+  --surface: #FFFFFF;
+  --border-subtle: #BDC9C6;
+  --charcoal: #1B1C1A;
+}
+
+html, body {
+  background-color: var(--alabaster);
+  color: var(--charcoal);
+  font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-heading {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'Space Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Range Slider for Employee Progress */
+input[type="range"].ems-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: #E2E8E5;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].ems-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--teal-primary);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 92, 85, 0.35);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="range"].ems-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: var(--teal-hover);
+}
+
+input[type="range"].ems-slider:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Elevated Card & Subtle Hover */
+.ems-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 3px rgba(27, 28, 26, 0.04), 0 4px 12px rgba(27, 28, 26, 0.03);
+}
+
+.ems-kpi-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.ems-kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: #8CA69F;
+  box-shadow: 0 6px 18px rgba(0, 92, 85, 0.08);
+}
+
+/* Smooth Progress Fill */
+.ems-progress-bar {
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Toast Animation */
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) translateX(0);
+  }
+}
+
+.ems-toast {
+  animation: toastSlideIn 0.22s ease-out forwards;
+}
+
+/* Modal Backdrop & Dialog Transition */
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.ems-modal-panel {
+  animation: modalPop 0.2s ease-out forwards;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1EFE9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #BDC9C6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #92A7A2;
+}
+
+/* ============================================================================
+   Modern IT/SaaS Brand Panel & Glassmorphic Logo Styling
+   ============================================================================ */
+
+.saas-brand-panel {
+  background: linear-gradient(155deg, #005C55 0%, #00423D 100%);
+}
+
+.saas-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+
+.saas-logo-glass {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(128, 213, 203, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 22, 20, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+}

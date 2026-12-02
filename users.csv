@@ -1,0 +1,8 @@
+id,name,email,password,role,department,designation,salary
+HEAD001,Dr. Arvind Mehta,arvind@gmail.com,head123,Head,Executive,Chief Technology Head,240000.00
+MGR004,Vikram Joshi,vikram@gmail.com,123456,Manager,Cloud Ops,DevOps Manager,140000.00
+EMP008,Ishita Kapoor,ishita@gmail.com,emp123,Employee,Engineering,Database Engineer,75000.00
+MGR005,Sarthak,sarthak@gmail.com,123456,Manager,CS,SE,90000.00
+EMP009,parth,parth@gmail.com,123456,Employee,CS,AI,75000.00
+MGR006,Aditya Chopade,aditya@gmail.com,123456,Manager,AI,SE,75000.00
+EMP010,Shivam Pilley,shivam@gmail.com,123456,Employee,Cloude,DA,100000.00

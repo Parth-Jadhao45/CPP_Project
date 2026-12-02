@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusEMS — Role-Based Employee Management System</title>
+  <link rel="icon" href="data:," />
+
+  <!-- Google Fonts: Space Grotesk, Instrument Sans, Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tealPrimary: '#005C55',
+            tealHover: '#0F766E',
+            mintTint: '#D9E5E2',
+            alabaster: '#FAF9F5',
+            borderSubtle: '#BDC9C6',
+            charcoal: '#1B1C1A'
+          },
+          fontFamily: {
+            heading: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Instrument Sans"', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-alabaster text-charcoal min-h-screen">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2.5 w-full max-w-sm pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ========================================================================
+       VIEW 1: MULTI-ROLE LOGIN PORTAL
+       ======================================================================== -->
+  <section id="login-view" class="min-h-screen flex items-center justify-center p-4 sm:p-8">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 ems-card overflow-hidden shadow-xl">
+
+      <!-- Left Minimalist SaaS Brand Panel -->
+      <div class="lg:col-span-5 saas-brand-panel text-white p-10 sm:p-12 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[260px]">
+        <!-- Faint 4% architectural dot-grid & subtle radial glow -->
+        <div class="absolute inset-0 saas-dot-grid pointer-events-none"></div>
+        <div class="absolute w-64 h-64 rounded-full pointer-events-none"
+          style="background: radial-gradient(circle, rgba(128, 213, 203, 0.14) 0%, transparent 70%); top: 46%; left: 50%; transform: translate(-50%, -50%);"></div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <!-- 64x64 Rounded-Square Glassmorphic Geometric Logo Mark -->
+          <div class="w-16 h-16 rounded-2xl saas-logo-glass flex items-center justify-center mb-5">
+            <svg viewBox="0 0 40 40" class="w-9 h-9" fill="none" role="img" aria-label="NexusEMS Logo">
+              <!-- Connected-Nodes Geometric "N" Monogram -->
+              <path d="M11 29V11L29 29" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M29 11V29" stroke="#80D5CB" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M11 20H19" stroke="#80D5CB" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+              <circle cx="11" cy="11" r="2.7" fill="#FFFFFF"/>
+              <circle cx="11" cy="29" r="2.7" fill="#FFFFFF"/>
+              <circle cx="29" cy="11" r="2.7" fill="#80D5CB"/>
+              <circle cx="29" cy="29" r="2.7" fill="#80D5CB"/>
+            </svg>
+          </div>
+
+          <!-- Clean SaaS Brand Name -->
+          <h1 class="font-heading text-3xl font-bold tracking-[-0.03em] leading-tight text-white">Nexus<span class="font-semibold text-[#80D5CB]">EMS</span></h1>
+
+          <!-- Tagline -->
+          <p class="text-[14px] text-white/[0.72] mt-2 font-sans">Enterprise Workforce &amp; Task Control</p>
+        </div>
+      </div>
+
+      <!-- Right Authentication Form -->
+      <div class="lg:col-span-7 bg-white p-8 sm:p-12 flex flex-col justify-center">
+        <div class="mb-6">
+          <h2 class="font-heading text-2xl font-bold text-charcoal tracking-tight">Portal Sign In</h2>
+        </div>
+
+        <!-- Role Selector Tabs -->
+        <div class="grid grid-cols-3 gap-2 p-1.5 bg-alabaster border border-borderSubtle rounded-xl mb-6" role="tablist">
+          <button type="button" data-role-tab="Head"
+            class="role-tab px-3 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5">
+            <span>Head</span>
+          </button>
+          <button type="button" data-role-tab="Manager"
+            class="role-tab px-3 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5">
+            <span>Manager</span>
+          </button>
+          <button type="button" data-role-tab="Employee"
+            class="role-tab px-3 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5">
+            <span>Employee</span>
+          </button>
+        </div>
+
+        <form id="login-form" class="space-y-5">
+          <div>
+            <label for="login-email" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1.5">Work Email</label>
+            <input id="login-email" type="email" required autocomplete="username"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-borderSubtle bg-alabaster/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 focus:border-tealPrimary text-sm transition"
+              placeholder="name@ems.com" />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1.5">Password</label>
+            <div class="relative">
+              <input id="login-password" type="password" required autocomplete="current-password"
+                class="w-full px-3.5 py-2.5 pr-11 rounded-lg border border-borderSubtle bg-alabaster/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 focus:border-tealPrimary text-sm transition"
+                placeholder="Enter password" />
+              <button type="button" id="toggle-password-btn" aria-label="Toggle password visibility"
+                class="absolute inset-y-0 right-0 px-3 flex items-center text-neutral-500 hover:text-tealPrimary transition">
+                <svg id="eye-open-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                <svg id="eye-closed-icon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+
+          <button type="submit" id="login-submit-btn"
+            class="w-full py-2.5 px-4 rounded-lg bg-tealPrimary hover:bg-tealHover text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+            <span>Sign In to Workspace</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       VIEW 2: AUTHENTICATED ROLE PORTAL SHELL
+       ======================================================================== -->
+  <div id="app-view" class="hidden min-h-screen">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/30 z-30 hidden lg:hidden"></div>
+
+    <!-- Fixed Left Sidebar (240px) -->
+    <aside id="sidebar"
+      class="fixed top-0 left-0 bottom-0 w-[240px] bg-white border-r border-borderSubtle z-40 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div>
+        <!-- Brand Header -->
+        <div class="px-5 py-5 border-b border-borderSubtle flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-tealPrimary flex items-center justify-center shrink-0 border border-[#80D5CB]/45 shadow-sm">
+              <svg viewBox="0 0 40 40" class="w-5 h-5" fill="none" role="img" aria-label="NexusEMS Mark">
+                <path d="M11 29V11L29 29" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M29 11V29" stroke="#80D5CB" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M11 20H19" stroke="#80D5CB" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+                <circle cx="11" cy="11" r="2.7" fill="#FFFFFF"/>
+                <circle cx="11" cy="29" r="2.7" fill="#FFFFFF"/>
+                <circle cx="29" cy="11" r="2.7" fill="#80D5CB"/>
+                <circle cx="29" cy="29" r="2.7" fill="#80D5CB"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-heading font-bold text-base tracking-[-0.03em] leading-tight text-charcoal">Nexus<span class="font-semibold text-tealPrimary">EMS</span></div>
+              <div class="text-[11px] font-mono-num text-tealPrimary flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                localhost:8080
+              </div>
+            </div>
+          </div>
+          <button id="close-sidebar-btn" class="lg:hidden p-1 text-neutral-500 hover:text-charcoal" aria-label="Close navigation">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Workspace Navigation -->
+        <div class="p-3.5 space-y-1">
+          <p class="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Workspace</p>
+          <a href="#kpi-strip" data-nav-link
+            class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium bg-mintTint/70 text-tealPrimary">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span>Overview</span>
+          </a>
+          <a href="#directory-panel" data-nav-link
+            class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-alabaster hover:text-charcoal transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span id="nav-directory-label">Directory</span>
+          </a>
+          <a href="#tasks-panel" data-nav-link
+            class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-alabaster hover:text-charcoal transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            <span id="nav-tasks-label">Tasks &amp; Progress</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- User Profile Card + Sign Out -->
+      <div class="p-3.5 border-t border-borderSubtle bg-alabaster/60">
+        <div class="p-3 rounded-xl bg-white border border-borderSubtle mb-2.5">
+          <div class="flex items-center gap-2.5">
+            <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-tealPrimary text-white flex items-center justify-center font-heading font-bold text-xs shrink-0">
+              AM
+            </div>
+            <div class="min-w-0">
+              <div id="sidebar-user-name" class="text-sm font-semibold text-charcoal truncate">User Name</div>
+              <div id="sidebar-user-meta" class="text-[11px] text-neutral-500 truncate">Role · Dept</div>
+            </div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-borderSubtle/60 flex items-center justify-between">
+            <span id="sidebar-user-id" class="font-mono-num text-[11px] text-neutral-500">ID</span>
+            <span id="sidebar-role-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-mintTint text-tealPrimary">Role</span>
+          </div>
+        </div>
+
+        <button type="button" id="signout-btn"
+          class="w-full py-2 px-3 rounded-lg border border-borderSubtle bg-white hover:bg-red-50 hover:border-red-300 hover:text-red-700 text-xs font-semibold text-charcoal transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="lg:pl-[240px] min-h-screen flex flex-col">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-alabaster/90 backdrop-blur-md border-b border-borderSubtle px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="open-sidebar-btn" class="lg:hidden p-2 rounded-lg border border-borderSubtle bg-white text-charcoal" aria-label="Open navigation">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div>
+            <h1 id="portal-title" class="font-heading text-xl sm:text-2xl font-bold text-charcoal tracking-tight">Executive Dashboard</h1>
+            <p id="portal-subtitle" class="text-xs text-neutral-500 mt-0.5">Live synchronized view from C++17 REST server</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span id="rbac-policy-pill" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mintTint/70 border border-borderSubtle text-xs font-medium text-tealPrimary">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span id="rbac-policy-text">RBAC Active</span>
+          </span>
+
+          <button type="button" id="refresh-btn"
+            class="px-3 py-2 rounded-lg border border-borderSubtle bg-white hover:bg-mintTint/30 text-xs font-semibold text-charcoal transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Refresh</span>
+          </button>
+
+          <button type="button" id="header-add-user-btn"
+            class="hidden px-3.5 py-2 rounded-lg bg-tealPrimary hover:bg-tealHover text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span id="header-add-user-label">Add Member</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Body -->
+      <div class="p-4 sm:p-8 space-y-6 flex-1">
+
+        <!-- KPI Summary Strip -->
+        <section id="kpi-strip" class="grid grid-cols-1 md:grid-cols-3 gap-4"></section>
+
+        <!-- 12-Column Master-Detail Split Layout -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Panel: Directory / Roster -->
+          <div id="directory-panel" class="xl:col-span-6 ems-card p-5 sm:p-6"></div>
+
+          <!-- Right Panel: Task Assignment / Delegation / Execution -->
+          <div id="tasks-panel" class="xl:col-span-6 space-y-5"></div>
+
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: ADD MEMBER / EMPLOYEE
+       ======================================================================== -->
+  <div id="add-user-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4">
+    <div class="ems-modal-panel bg-white border border-borderSubtle rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-borderSubtle flex items-center justify-between bg-alabaster">
+        <div>
+          <h3 id="add-modal-title" class="font-heading text-lg font-bold text-charcoal">Add Organization Member</h3>
+          <p id="add-modal-subtitle" class="text-xs text-neutral-500">Persists directly to users.csv via C++ backend</p>
+        </div>
+        <button type="button" id="close-add-modal-btn" class="p-1.5 rounded-lg text-neutral-500 hover:bg-mintTint/50 hover:text-charcoal transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="add-user-form" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="add-name" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1">Full Name</label>
+            <input id="add-name" type="text" required placeholder="e.g. Riya Deshmukh"
+              class="w-full px-3 py-2 rounded-lg border border-borderSubtle bg-alabaster/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 focus:border-tealPrimary text-sm" />
+          </div>
+          <div>
+            <label for="add-role" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1">Role</label>
+            <select id="add-role" required
+              class="w-full px-3 py-2 rounded-lg border border-borderSubtle bg-alabaster/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 focus:border-tealPrimary text-sm">
+              <option value="Employee">Employee</option>
+              <option value="Manager">Manager</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="add-email" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1">Work Email</label>
+            <input id="add-email" type="email" required placeholder="riya@ems.com"
+              class="w-full px-3 py-2 rounded-lg border border-borderSubtle bg-alabaster/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 focus:border-tealPrimary text-sm" />
+          </div>
+          <div>
+            <label for="add-password" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1">Initial Password</label>
+            <input id="add-password" type="text" required value="emp123"
+              class="w-full px-3 py-2 rounded-lg border border-borderSubtle bg-alabaster/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 focus:border-tealPrimary text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="add-department" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1">Department</label>
+            <input id="add-department" type="text" required placeholder="Engineering"
+              class="w-full px-3 py-2 rounded-lg border border-borderSubtle bg-alabaster/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 focus:border-tealPrimary text-sm" />
+          </div>
+          <div>
+            <label for="add-designation" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1">Designation</label>
+            <input id="add-designation" type="text" required placeholder="Software Engineer"
+              class="w-full px-3 py-2 rounded-lg border border-borderSubtle bg-alabaster/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 focus:border-tealPrimary text-sm" />
+          </div>
+          <div>
+            <label for="add-salary" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1">Annual Salary (₹)</label>
+            <input id="add-salary" type="number" min="0" step="500" required placeholder="750000"
+              class="w-full px-3 py-2 rounded-lg border border-borderSubtle bg-alabaster/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 focus:border-tealPrimary text-sm font-mono-num" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" id="cancel-add-modal-btn"
+            class="px-4 py-2 rounded-lg border border-borderSubtle bg-white hover:bg-alabaster text-xs font-semibold text-charcoal transition">
+            Cancel
+          </button>
+          <button type="submit" id="submit-add-user-btn"
+            class="px-5 py-2 rounded-lg bg-tealPrimary hover:bg-tealHover text-white text-xs font-semibold shadow-sm transition">
+            Create Account
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: CONFIRM REMOVE USER
+       ======================================================================== -->
+  <div id="confirm-delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4">
+    <div class="ems-modal-panel bg-white border border-borderSubtle rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-full bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </div>
+        <div>
+          <h3 class="font-heading text-base font-bold text-charcoal">Remove Member</h3>
+          <p id="confirm-delete-text" class="text-sm text-neutral-600 mt-1"></p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button type="button" id="cancel-delete-btn"
+          class="px-4 py-2 rounded-lg border border-borderSubtle bg-white hover:bg-alabaster text-xs font-semibold text-charcoal transition">
+          Cancel
+        </button>
+        <button type="button" id="confirm-delete-btn"
+          class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm transition">
+          Confirm Remove
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
