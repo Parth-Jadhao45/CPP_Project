@@ -1,3 +1,6 @@
 taskId,title,description,assignedBy,assignedTo,parentTaskId,deadline,priority,progressPercent,status,assignedToIds
 TSK001,Grop Project,lk,MGR005,EMP008,,2026-12-04,High,25,In Progress,EMP008;EMP009
-TSK002,Grop Project,lk,MGR005,EMP009,,2026-12-04,High,75,In Progress,EMP008;EMP009
+TSK002,Grop Project,lk,MGR005,EMP009,,2026-12-04,High,100,Verified Done,EMP008;EMP009
+TSK003,Project,...,HEAD001,MGR007,,2026-12-05,High,50,Delegated,EMP008;EMP009
+TSK004,Project,...,MGR007,EMP008,TSK003,2026-12-05,High,0,Pending,EMP008;EMP009
+TSK005,Project,...,MGR007,EMP009,TSK003,2026-12-05,High,100,Submitted by Employee,EMP008;EMP009

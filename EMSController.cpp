@@ -133,7 +133,7 @@ void EMSController::seedDefaultUsers() {
 
     // 1 Head
     users.push_back(createUserByRole(
-        "HEAD001", "Dr. Arvind Mehta", "arvind.mehta@ems.com", "head123",
+        "HEAD001", "Arvind Mehta", "arvind@gmail.com", "head123",
         "Head", "Executive", "Chief Technology Head", 240000.0));
 
     // 4 Managers
