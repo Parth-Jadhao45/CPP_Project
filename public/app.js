@@ -50,7 +50,6 @@
     el.signoutBtn = document.getElementById('signout-btn');
 
     el.portalTitle = document.getElementById('portal-title');
-    el.portalSubtitle = document.getElementById('portal-subtitle');
     el.rbacPolicyText = document.getElementById('rbac-policy-text');
     el.refreshBtn = document.getElementById('refresh-btn');
     el.headerAddUserBtn = document.getElementById('header-add-user-btn');
@@ -327,7 +326,6 @@
     // Header & Navigation Labels
     if (role === 'Head') {
       el.portalTitle.textContent = 'Executive Head Portal';
-      el.portalSubtitle.textContent = 'Full workforce payroll visibility, organization controls, and live task tracking';
       el.rbacPolicyText.textContent = 'Head · Full Salary Access';
       el.navDirectoryLabel.textContent = 'Workforce & Payroll';
       el.navTasksLabel.textContent = 'Directives & Tracker';
@@ -335,7 +333,6 @@
       el.headerAddUserLabel.textContent = 'Add Member';
     } else if (role === 'Manager') {
       el.portalTitle.textContent = 'Manager Operations Portal';
-      el.portalSubtitle.textContent = `${user.department} Division · Delegate Head directives and verify team deliverables`;
       el.rbacPolicyText.textContent = 'Manager · Peer Salaries Masked';
       el.navDirectoryLabel.textContent = 'Org Directory';
       el.navTasksLabel.textContent = 'Delegation & Review';
@@ -343,7 +340,6 @@
       el.headerAddUserLabel.textContent = 'Add Employee';
     } else {
       el.portalTitle.textContent = 'Employee Workspace';
-      el.portalSubtitle.textContent = `${user.department} Team · Update progress and submit completed assignments`;
       el.rbacPolicyText.textContent = 'Employee · Peer View Only';
       el.navDirectoryLabel.textContent = 'Colleague Directory';
       el.navTasksLabel.textContent = 'My Assigned Tasks';
@@ -509,12 +505,6 @@
         ? 'Organization Directory'
         : 'Colleague Directory';
 
-    const subtitle = isHead
-      ? 'Full salary transparency across Managers & Employees'
-      : isManager
-        ? 'Employee salaries visible; peer Manager salaries restricted by backend'
-        : 'Peer Employees only — salaries & executive directory hidden';
-
     const filterPillsHtml = isEmployee ? '' : `
       <div class="inline-flex p-1 rounded-lg bg-alabaster border border-borderSubtle">
         ${['All', 'Managers', 'Employees'].map((pill) => {
@@ -614,11 +604,8 @@
     }
 
     el.directoryPanel.innerHTML = `
-      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-        <div>
-          <h2 class="font-heading text-lg font-bold text-charcoal">${title}</h2>
-          <p class="text-xs text-neutral-500 mt-0.5">${subtitle}</p>
-        </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <h2 class="font-heading text-lg font-bold text-charcoal">${title}</h2>
         ${addBtnHtml}
       </div>
 
@@ -925,10 +912,7 @@
 
       <!-- Assign Directive Form -->
       <div class="ems-card p-5 sm:p-6">
-        <div class="mb-4">
-          <h2 class="font-heading text-lg font-bold text-charcoal">Assign Directive to Manager</h2>
-          <p class="text-xs text-neutral-500 mt-0.5">Dispatch strategic tasks directly to any department Manager</p>
-        </div>
+        <h2 class="font-heading text-lg font-bold text-charcoal mb-3">Assign Directive to Manager</h2>
 
         <form id="head-assign-form" class="space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -982,11 +966,8 @@
 
       <!-- Live Task & Progress Tracker -->
       <div class="ems-card p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="font-heading text-lg font-bold text-charcoal">Live Task &amp; Progress Tracker</h2>
-            <p class="text-xs text-neutral-500 mt-0.5">Real-time execution status from Manager delegation to Employee sign-off</p>
-          </div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-heading text-lg font-bold text-charcoal">Live Task &amp; Progress Tracker</h2>
           <span class="font-mono-num text-xs font-semibold px-2.5 py-1 rounded-lg bg-alabaster border border-borderSubtle">${displayEntries.length} Tracked</span>
         </div>
         <div class="space-y-3">
@@ -1164,11 +1145,8 @@
     el.tasksPanel.innerHTML = `
       <!-- Work From Head & Delegation Queue -->
       <div class="ems-card p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="font-heading text-lg font-bold text-charcoal">Work From Head &amp; Delegation Queue</h2>
-            <p class="text-xs text-neutral-500 mt-0.5">Assign Head directives to one or multiple Employees and monitor live progress</p>
-          </div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-heading text-lg font-bold text-charcoal">Work From Head &amp; Delegation Queue</h2>
           <span class="font-mono-num text-xs font-semibold px-2.5 py-1 rounded-lg bg-alabaster border border-borderSubtle">${headDirectives.length} Directives</span>
         </div>
         <div class="space-y-3">
@@ -1178,11 +1156,8 @@
 
       <!-- Delegated Employee Tasks & Verification -->
       <div class="ems-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="font-heading text-lg font-bold text-charcoal">Employee Tasks &amp; Verification</h2>
-            <p class="text-xs text-neutral-500 mt-0.5">Delegate to single or group Employees, review submissions, and notify Head</p>
-          </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-heading text-lg font-bold text-charcoal">Employee Tasks &amp; Verification</h2>
           <button type="button" id="toggle-mgr-direct-form-btn"
             class="px-3 py-1.5 rounded-lg border border-borderSubtle bg-alabaster hover:bg-mintTint/50 text-xs font-semibold text-tealPrimary transition">
             ${state.showManagerDirectTaskForm ? 'Close Form' : '+ Delegate New Task'}
@@ -1404,11 +1379,8 @@
 
     el.tasksPanel.innerHTML = `
       <div class="ems-card p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="font-heading text-lg font-bold text-charcoal">My Assigned Tasks Workspace</h2>
-            <p class="text-xs text-neutral-500 mt-0.5">Report progress % live or mark completed tasks for Manager review</p>
-          </div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-heading text-lg font-bold text-charcoal">My Assigned Tasks Workspace</h2>
           <span class="font-mono-num text-xs font-semibold px-2.5 py-1 rounded-lg bg-alabaster border border-borderSubtle">${tasks.length} Tasks</span>
         </div>
 
