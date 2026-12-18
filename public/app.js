@@ -19,7 +19,11 @@
     dirFilterRole: 'All',
     dirSearchQuery: '',
     pendingDeleteUser: null,
-    showManagerDirectTaskForm: false
+    showManagerDirectTaskForm: false,
+    activeWorkspace: 'dashboard',
+    activityLogs: [],
+    logsSearchQuery: '',
+    logsLoading: false
   };
 
   // DOM References (populated on DOMContentLoaded)
@@ -47,6 +51,8 @@
     el.sidebarRoleBadge = document.getElementById('sidebar-role-badge');
     el.navDirectoryLabel = document.getElementById('nav-directory-label');
     el.navTasksLabel = document.getElementById('nav-tasks-label');
+    el.navOverviewLink = document.getElementById('nav-overview-link');
+    el.navActivityLogsBtn = document.getElementById('nav-activity-logs-btn');
     el.signoutBtn = document.getElementById('signout-btn');
 
     el.portalTitle = document.getElementById('portal-title');
@@ -57,6 +63,8 @@
     el.headerAddUserLabel = document.getElementById('header-add-user-label');
 
     el.kpiStrip = document.getElementById('kpi-strip');
+    el.dashboardWorkspace = document.getElementById('dashboard-workspace');
+    el.activityLogsPanel = document.getElementById('activity-logs-panel');
     el.directoryPanel = document.getElementById('directory-panel');
     el.tasksPanel = document.getElementById('tasks-panel');
 
@@ -279,6 +287,9 @@
     };
     state.dirFilterRole = 'All';
     state.dirSearchQuery = '';
+    state.activeWorkspace = 'dashboard';
+    state.activityLogs = [];
+    state.logsSearchQuery = '';
     writeStoredSession(state.session);
     await loadDashboard();
     showAppView();
@@ -331,6 +342,7 @@
       el.rbacPolicyText.textContent = 'Head · Full Salary Access';
       el.navDirectoryLabel.textContent = 'Workforce & Payroll';
       el.navTasksLabel.textContent = 'Directives & Tracker';
+      el.navActivityLogsBtn.classList.remove('hidden');
       el.headerAddUserBtn.classList.remove('hidden');
       el.headerAddUserLabel.textContent = 'Add Member';
     } else if (role === 'Manager') {
@@ -339,6 +351,8 @@
       el.rbacPolicyText.textContent = 'Manager · Peer Salaries Masked';
       el.navDirectoryLabel.textContent = 'Org Directory';
       el.navTasksLabel.textContent = 'Delegation & Review';
+      el.navActivityLogsBtn.classList.add('hidden');
+      state.activeWorkspace = 'dashboard';
       el.headerAddUserBtn.classList.remove('hidden');
       el.headerAddUserLabel.textContent = 'Add Employee';
     } else {
@@ -347,12 +361,166 @@
       el.rbacPolicyText.textContent = 'Employee · Peer View Only';
       el.navDirectoryLabel.textContent = 'Colleague Directory';
       el.navTasksLabel.textContent = 'My Assigned Tasks';
+      el.navActivityLogsBtn.classList.add('hidden');
+      state.activeWorkspace = 'dashboard';
       el.headerAddUserBtn.classList.add('hidden');
     }
 
+    syncWorkspaceView();
     renderKPIs(d);
     renderDirectoryPanel(d);
     renderTasksPanel(d);
+  }
+
+  function getActionBadge(action) {
+    const map = {
+      'Login': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      'Logout': 'bg-slate-100 text-slate-700 border-slate-200',
+      'User Added': 'bg-mintTint text-tealPrimary border-borderSubtle',
+      'User Deleted': 'bg-red-50 text-red-700 border-red-200',
+      'Task Assigned': 'bg-amber-50 text-amber-800 border-amber-200',
+      'Task Verified Done': 'bg-tealPrimary text-white border-tealPrimary'
+    };
+    const cls = map[action] || 'bg-neutral-100 text-neutral-700 border-neutral-200';
+    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${cls}">${escapeHtml(action)}</span>`;
+  }
+
+  function syncWorkspaceView() {
+    const isLogs = state.activeWorkspace === 'logs' &&
+      state.dashboard &&
+      state.dashboard.currentUser &&
+      state.dashboard.currentUser.role === 'Head';
+
+    if (isLogs) {
+      el.dashboardWorkspace.classList.add('hidden');
+      el.activityLogsPanel.classList.remove('hidden');
+      el.navOverviewLink.className = 'flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-alabaster hover:text-charcoal transition';
+      el.navActivityLogsBtn.className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium bg-mintTint/70 text-tealPrimary transition text-left';
+      renderActivityLogsPanel();
+    } else {
+      el.activityLogsPanel.classList.add('hidden');
+      el.dashboardWorkspace.classList.remove('hidden');
+      el.navOverviewLink.className = 'flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium bg-mintTint/70 text-tealPrimary';
+      if (state.dashboard && state.dashboard.currentUser && state.dashboard.currentUser.role === 'Head') {
+        el.navActivityLogsBtn.className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-alabaster hover:text-charcoal transition text-left';
+      }
+    }
+  }
+
+  async function loadActivityLogs() {
+    if (!state.session || !state.session.user || state.session.user.role !== 'Head') return;
+    state.logsLoading = true;
+    renderActivityLogsPanel();
+    try {
+      const res = await apiRequest('/api/logs?role=Head');
+      state.activityLogs = Array.isArray(res.logs) ? res.logs : [];
+    } finally {
+      state.logsLoading = false;
+      renderActivityLogsPanel();
+    }
+  }
+
+  function renderActivityLogsPanel() {
+    if (!el.activityLogsPanel) return;
+    const logs = state.activityLogs || [];
+    const q = (state.logsSearchQuery || '').trim().toLowerCase();
+    const filtered = q
+      ? logs.filter((item) =>
+          (item.timestamp || '').toLowerCase().includes(q) ||
+          (item.userId || '').toLowerCase().includes(q) ||
+          (item.name || '').toLowerCase().includes(q) ||
+          (item.role || '').toLowerCase().includes(q) ||
+          (item.action || '').toLowerCase().includes(q) ||
+          (item.details || '').toLowerCase().includes(q))
+      : logs;
+
+    const rowsHtml = filtered.map((log) => `
+      <tr class="border-b border-borderSubtle/70 hover:bg-alabaster/70 transition">
+        <td class="py-3 px-4 font-mono-num text-xs text-neutral-600 whitespace-nowrap">${escapeHtml(log.timestamp || '')}</td>
+        <td class="py-3 px-4">
+          <div class="text-sm font-semibold text-charcoal">${escapeHtml(log.name || 'Unknown')}</div>
+          ${log.userId ? `<div class="text-[11px] font-mono-num text-neutral-400">${escapeHtml(log.userId)}</div>` : ''}
+        </td>
+        <td class="py-3 px-4 whitespace-nowrap">${getRoleBadge(log.role || 'Employee')}</td>
+        <td class="py-3 px-4 whitespace-nowrap">${getActionBadge(log.action || '')}</td>
+        <td class="py-3 px-4 text-xs text-neutral-600 leading-relaxed">${escapeHtml(log.details || '')}</td>
+      </tr>
+    `).join('');
+
+    el.activityLogsPanel.innerHTML = `
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-borderSubtle">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h2 class="font-heading text-lg font-bold text-charcoal">System Activity Logs</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-num font-semibold bg-mintTint text-tealPrimary border border-borderSubtle">${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}</span>
+          </div>
+          <p class="text-xs text-neutral-500 mt-0.5">Head-only audit trail persisted via C++ file handling (<span class="font-mono-num">logs.csv</span>) · Newest first</p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="relative w-full sm:w-72">
+            <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input id="logs-search-input" type="text" value="${escapeHtml(state.logsSearchQuery)}"
+              placeholder="Search user, role, action, details..."
+              class="w-full pl-9 pr-3 py-2 rounded-lg border border-borderSubtle bg-alabaster/70 text-xs text-charcoal placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-tealPrimary/25 focus:border-tealPrimary transition" />
+          </div>
+          <button type="button" id="logs-back-btn"
+            class="px-3 py-2 rounded-lg border border-borderSubtle bg-white hover:bg-mintTint/30 text-xs font-semibold text-charcoal transition whitespace-nowrap">
+            Back to Overview
+          </button>
+        </div>
+      </div>
+
+      ${state.logsLoading ? `
+        <div class="py-12 text-center text-sm text-neutral-500">Loading activity logs from C++ backend...</div>
+      ` : filtered.length === 0 ? `
+        <div class="py-12 text-center">
+          <div class="text-sm font-semibold text-charcoal">No activity logs found</div>
+          <p class="text-xs text-neutral-500 mt-1">${q ? 'Try clearing or adjusting your search query.' : 'Logins, logouts, user changes, and task events will appear here.'}</p>
+        </div>
+      ` : `
+        <div class="mt-4 overflow-x-auto rounded-xl border border-borderSubtle">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-alabaster border-b border-borderSubtle text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                <th class="py-3 px-4">Timestamp</th>
+                <th class="py-3 px-4">User Name</th>
+                <th class="py-3 px-4">Role</th>
+                <th class="py-3 px-4">Action</th>
+                <th class="py-3 px-4">Details</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-borderSubtle/50">
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `}
+    `;
+
+    const searchInput = document.getElementById('logs-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const pos = e.target.selectionStart;
+        state.logsSearchQuery = e.target.value;
+        renderActivityLogsPanel();
+        const nextInput = document.getElementById('logs-search-input');
+        if (nextInput) {
+          nextInput.focus();
+          if (typeof pos === 'number') nextInput.setSelectionRange(pos, pos);
+        }
+      });
+    }
+
+    const backBtn = document.getElementById('logs-back-btn');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        state.activeWorkspace = 'dashboard';
+        syncWorkspaceView();
+      });
+    }
   }
 
   // ==========================================================================
@@ -1572,19 +1740,62 @@
     });
 
     // Sign Out
-    el.signoutBtn.addEventListener('click', () => {
+    el.signoutBtn.addEventListener('click', async () => {
+      if (state.session && state.session.user) {
+        const u = state.session.user;
+        try {
+          await apiRequest('/api/logout', {
+            method: 'POST',
+            body: { userId: u.id, name: u.name, role: u.role }
+          });
+        } catch (_) {
+          // Proceed with local sign-out even if server request fails
+        }
+      }
       removeStoredSession();
       state.session = null;
       state.dashboard = null;
+      state.activeWorkspace = 'dashboard';
+      state.activityLogs = [];
+      state.logsSearchQuery = '';
       closeMobileSidebar();
       showLoginView();
       showToast('Signed out cleanly.', 'info');
     });
 
-    // Refresh Dashboard
+    // Head-only Activity Logs Navigation
+    el.navActivityLogsBtn.addEventListener('click', async () => {
+      if (!state.dashboard || !state.dashboard.currentUser || state.dashboard.currentUser.role !== 'Head') {
+        return;
+      }
+      state.activeWorkspace = 'logs';
+      syncWorkspaceView();
+      closeMobileSidebar();
+      try {
+        await loadActivityLogs();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    // Standard Workspace Navigation Links return to Dashboard view
+    document.querySelectorAll('[data-nav-link]').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (state.activeWorkspace !== 'dashboard') {
+          state.activeWorkspace = 'dashboard';
+          syncWorkspaceView();
+        }
+        closeMobileSidebar();
+      });
+    });
+
+    // Refresh Dashboard (and Activity Logs if active)
     el.refreshBtn.addEventListener('click', async () => {
       try {
         await loadDashboard();
+        if (state.activeWorkspace === 'logs') {
+          await loadActivityLogs();
+        }
         showToast('Synchronized with C++ backend.', 'info');
       } catch (err) {
         showToast(err.message, 'error');

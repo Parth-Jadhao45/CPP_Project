@@ -45,6 +45,7 @@ private:
     std::vector<Task> tasks;
     std::string usersFilePath;
     std::string tasksFilePath;
+    std::string logsFilePath;
 
     // Factory & lookup helpers
     std::unique_ptr<User> createUserByRole(const std::string& id,
@@ -74,6 +75,11 @@ private:
     bool saveUsers() const;
     bool loadTasks();
     bool saveTasks() const;
+    void logActivity(const std::string& userId,
+                     const std::string& name,
+                     const std::string& role,
+                     const std::string& action,
+                     const std::string& details) const;
 
     // Parent task progress synchronization
     void syncParentTaskProgress(const std::string& parentTaskId);
@@ -87,7 +93,8 @@ private:
 
 public:
     EMSController(const std::string& usersFile = "users.csv",
-                  const std::string& tasksFile = "tasks.csv");
+                  const std::string& tasksFile = "tasks.csv",
+                  const std::string& logsFile = "logs.csv");
 
     // Initialize storage (loads existing CSVs or creates seed data on first run)
     void initialize();
@@ -99,6 +106,12 @@ public:
     ApiResult login(const std::string& email,
                     const std::string& password,
                     const std::string& role) const;
+
+    ApiResult logout(const std::string& userId,
+                     const std::string& name,
+                     const std::string& role) const;
+
+    ApiResult getLogs(const std::string& role) const;
 
     ApiResult getDashboard(const std::string& role,
                            const std::string& userId) const;

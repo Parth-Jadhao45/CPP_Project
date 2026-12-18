@@ -10,7 +10,7 @@ static void sendApiResult(httplib::Response& res, const ApiResult& result) {
 }
 
 int main() {
-    EMSController controller("users.csv", "tasks.csv");
+    EMSController controller("users.csv", "tasks.csv", "logs.csv");
     controller.initialize();
 
     httplib::Server svr;
@@ -50,6 +50,27 @@ int main() {
             json.getString("email"),
             json.getString("password"),
             json.getString("role"));
+        sendApiResult(res, result);
+    });
+
+    // POST /api/logout
+    svr.Post("/api/logout", [&](const httplib::Request& req, httplib::Response& res) {
+        JsonRequest json;
+        if (!EMSController::parseJSON(req.body, json)) {
+            sendApiResult(res, {400, "{\"success\":false,\"error\":\"Invalid JSON payload.\"}"});
+            return;
+        }
+        ApiResult result = controller.logout(
+            json.getString("userId"),
+            json.getString("name"),
+            json.getString("role"));
+        sendApiResult(res, result);
+    });
+
+    // GET /api/logs?role=Head
+    svr.Get("/api/logs", [&](const httplib::Request& req, httplib::Response& res) {
+        std::string role = req.get_param_value("role");
+        ApiResult result = controller.getLogs(role);
         sendApiResult(res, result);
     });
 

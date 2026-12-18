@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <ctime>
 #include <fstream>
 #include <sstream>
 
@@ -90,8 +91,9 @@ std::vector<std::string> JsonRequest::getArray(const std::string& key) const {
 // ============================================================================
 
 EMSController::EMSController(const std::string& usersFile,
-                             const std::string& tasksFile)
-    : usersFilePath(usersFile), tasksFilePath(tasksFile) {}
+                             const std::string& tasksFile,
+                             const std::string& logsFile)
+    : usersFilePath(usersFile), tasksFilePath(tasksFile), logsFilePath(logsFile) {}
 
 void EMSController::initialize() {
     if (!loadUsers() || users.empty()) {
@@ -282,6 +284,41 @@ bool EMSController::saveTasks() const {
         file << tasks[i].toCSV() << "\n";
     }
     return file.good();
+}
+
+void EMSController::logActivity(const std::string& userId,
+                                const std::string& name,
+                                const std::string& role,
+                                const std::string& action,
+                                const std::string& details) const {
+    std::time_t now = std::time(nullptr);
+    std::tm* localTm = std::localtime(&now);
+    char timeBuf[32] = {0};
+    if (localTm) {
+        std::strftime(timeBuf, sizeof(timeBuf), "%Y-%m-%d %H:%M:%S", localTm);
+    }
+
+    bool needHeader = false;
+    {
+        std::ifstream check(logsFilePath.c_str(), std::ios::ate);
+        if (!check.is_open() || check.tellg() == 0) {
+            needHeader = true;
+        }
+    }
+
+    std::ofstream out(logsFilePath.c_str(), std::ios::app);
+    if (!out.is_open()) {
+        return;
+    }
+    if (needHeader) {
+        out << "timestamp,userId,name,role,action,details\n";
+    }
+    out << User::escapeCSV(timeBuf) << ","
+        << User::escapeCSV(userId) << ","
+        << User::escapeCSV(name) << ","
+        << User::escapeCSV(role) << ","
+        << User::escapeCSV(action) << ","
+        << User::escapeCSV(details) << "\n";
 }
 
 // ============================================================================
@@ -695,6 +732,92 @@ ApiResult EMSController::login(const std::string& email,
     }
     oss << "]}";
 
+    logActivity(user->getId(), user->getName(), user->getRole(),
+                "Login", "Signed in to " + user->getRole() + " portal");
+
+    return {200, oss.str()};
+}
+
+ApiResult EMSController::logout(const std::string& userId,
+                                const std::string& name,
+                                const std::string& role) const {
+    std::string cleanUserId = trim(userId);
+    std::string cleanName = trim(name);
+    std::string cleanRole = trim(role);
+
+    const User* user = cleanUserId.empty() ? nullptr : findUserById(cleanUserId);
+    if (user) {
+        cleanUserId = user->getId();
+        cleanName = user->getName();
+        cleanRole = user->getRole();
+    }
+
+    if (!cleanUserId.empty() || !cleanName.empty()) {
+        std::string resolvedRole = cleanRole.empty() ? "User" : cleanRole;
+        logActivity(cleanUserId,
+                    cleanName.empty() ? cleanUserId : cleanName,
+                    resolvedRole,
+                    "Logout",
+                    "Signed out from " + resolvedRole + " portal");
+    }
+
+    return {200, "{\"success\":true,\"message\":\"Signed out successfully.\"}"};
+}
+
+ApiResult EMSController::getLogs(const std::string& role) const {
+    if (trim(role) != "Head") {
+        return {403, makeErrorJSON("Permission denied: Activity Logs are restricted to Head.")};
+    }
+
+    struct LogEntry {
+        std::string timestamp;
+        std::string userId;
+        std::string name;
+        std::string role;
+        std::string action;
+        std::string details;
+    };
+
+    std::vector<LogEntry> entries;
+    std::ifstream file(logsFilePath.c_str());
+    if (file.is_open()) {
+        std::string line;
+        bool isHeader = true;
+        while (std::getline(file, line)) {
+            if (!line.empty() && line.back() == '\r') {
+                line.pop_back();
+            }
+            if (trim(line).empty()) {
+                continue;
+            }
+            if (isHeader) {
+                isHeader = false;
+                if (line.find("timestamp,userId,name") == 0) {
+                    continue;
+                }
+            }
+            std::vector<std::string> cols = parseCSVLine(line);
+            if (cols.size() < 6) {
+                continue;
+            }
+            entries.push_back({cols[0], cols[1], cols[2], cols[3], cols[4], cols[5]});
+        }
+    }
+
+    std::ostringstream oss;
+    oss << "{\"success\":true,\"logs\":[";
+    for (size_t i = entries.size(); i > 0; --i) {
+        const LogEntry& e = entries[i - 1];
+        if (i < entries.size()) oss << ",";
+        oss << "{\"timestamp\":\"" << User::escapeJSON(e.timestamp) << "\","
+            << "\"userId\":\"" << User::escapeJSON(e.userId) << "\","
+            << "\"name\":\"" << User::escapeJSON(e.name) << "\","
+            << "\"role\":\"" << User::escapeJSON(e.role) << "\","
+            << "\"action\":\"" << User::escapeJSON(e.action) << "\","
+            << "\"details\":\"" << User::escapeJSON(e.details) << "\"}";
+    }
+    oss << "]}";
+
     return {200, oss.str()};
 }
 
@@ -930,6 +1053,10 @@ ApiResult EMSController::addUser(const std::string& requesterId,
     users.push_back(std::move(newUser));
     saveUsers();
 
+    logActivity(requester->getId(), requester->getName(), requester->getRole(),
+                "User Added",
+                "Added " + cleanTargetRole + " '" + cleanName + "' (" + newId + ")");
+
     return {201, "{\"success\":true,\"message\":\"User added successfully.\",\"user\":" + userJson + "}"};
 }
 
@@ -976,6 +1103,10 @@ ApiResult EMSController::deleteUser(const std::string& requesterId,
     std::string deletedName = users[targetIdx]->getName();
     users.erase(users.begin() + static_cast<std::ptrdiff_t>(targetIdx));
     saveUsers();
+
+    logActivity(requester->getId(), requester->getName(), requester->getRole(),
+                "User Deleted",
+                "Deleted " + targetRole + " '" + deletedName + "' (" + cleanTargetId + ")");
 
     return {200, "{\"success\":true,\"message\":\"Removed " + User::escapeJSON(targetRole) +
                  " '" + User::escapeJSON(deletedName) + "' (" + User::escapeJSON(cleanTargetId) + ").\"}"};
@@ -1108,6 +1239,15 @@ ApiResult EMSController::assignTask(const std::string& requesterId,
     }
     saveTasks();
 
+    std::string joinedAssignees;
+    for (size_t i = 0; i < groupNames.size(); ++i) {
+        if (i > 0) joinedAssignees += ", ";
+        joinedAssignees += groupNames[i];
+    }
+    logActivity(requester->getId(), requester->getName(), requester->getRole(),
+                "Task Assigned",
+                "Assigned '" + cleanTitle + "' to " + joinedAssignees);
+
     std::ostringstream oss;
     oss << "{\"success\":true,"
         << "\"message\":\"Task assigned to " << assignees.size() << " team member(s).\","
@@ -1216,6 +1356,13 @@ ApiResult EMSController::updateTask(const std::string& requesterId,
     }
 
     saveTasks();
+
+    if (headNotified) {
+        logActivity(requester->getId(), requester->getName(), requester->getRole(),
+                    "Task Verified Done",
+                    "Verified '" + task->getTitle() + "' (" + task->getTaskId() + ") completed by " +
+                        getUserNameOrId(task->getAssignedTo()));
+    }
 
     std::string taskJson = task->toJSON(
         getUserNameOrId(task->getAssignedBy()),
