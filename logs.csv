@@ -1,0 +1,4 @@
+timestamp,userId,name,role,action,details
+2026-12-18 23:10:44,MGR005,Sarthak,Manager,Login,Signed in to Manager portal
+2026-12-18 23:10:52,MGR005,Sarthak,Manager,Logout,Signed out from Manager portal
+2026-12-18 23:11:17,HEAD001,Dr. Arvind Mehta,Head,Login,Signed in to Head portal
